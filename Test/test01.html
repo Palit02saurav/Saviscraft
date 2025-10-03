@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" href="test01.css"/>
+    <title>SAVISCRAFT</title>
+</head>
+<body>
+    <header>
+        <div class="logo_container">
+            <div class="logo_group">
+                <img class="image_logo" src="logo.jpg" alt="SAVISCRAFT Logo">
+                <h1 class="name_logo">SAVISCRAFT</h1>
+            </div>
+            <nav class="nav_links">
+                <a id="anc_home">Home</a>
+                <a id="anc_careers">Careers</a>
+                <a id="anc_industries">Industries</a>
+                <a id="anc_services">Services</a>
+                <a id="anc_aboutus">About Us</a>
+                <a id="anc_login" onclick="showPanel('login')">LogIn</a>
+                <a id="anc_register" onclick="showPanel('register')">SignUp</a>
+                <a id="anc_profile" onclick="showProfile()">Profile</a>
+                <a id="anc_logout" onclick="logout()" style="display:none">Logout</a>
+            </nav>
+        </div>
+        <hr class="header_divider">
+    </header>
+
+    <div id="auth-panels" class="auth-panels">
+        <div id="register" class="auth-panel" style="display:none">
+            <h3>Register</h3>
+            <form id="registerForm" onsubmit="return registerUser(event)">
+                <input type="text" id="reg_name" name="name" placeholder="Full name" required/>
+                <input type="email" id="reg_email" name="email" placeholder="Email" required/>
+                <input type="password" id="reg_password" name="password" placeholder="Password" required/>
+                <button type="submit">Create Account</button>
+                <div id="reg_msg" class="form-msg"></div>
+            </form>
+        </div>
+
+        <div id="login" class="auth-panel" style="display:none">
+            <h3>Login</h3>
+            <form id="loginForm" onsubmit="return loginUser(event)">
+                <input type="email" id="log_email" name="email" placeholder="Email" required/>
+                <input type="password" id="log_password" name="password" placeholder="Password" required/>
+                <button type="submit">Login</button>
+                <div id="log_msg" class="form-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Keep your banner, project_description, services etc. unchanged -->
+    <!-- (paste the rest of your existing HTML content here) -->
+
+    <script>
+        function showPanel(name) {
+            document.querySelectorAll('.auth-panel').forEach(p => p.style.display = 'none');
+            document.getElementById(name).style.display = 'block';
+        }
+
+        async function registerUser(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg_name').value.trim();
+            const email = document.getElementById('reg_email').value.trim();
+            const password = document.getElementById('reg_password').value;
+            const res = await fetch('/register', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({name,email,password})
+            });
+            const data = await res.json();
+            document.getElementById('reg_msg').innerText = data.message;
+            if(res.ok) {
+                document.getElementById('registerForm').reset();
+                showPanel('login');
+            }
+        }
+
+        async function loginUser(e) {
+            e.preventDefault();
+            const email = document.getElementById('log_email').value.trim();
+            const password = document.getElementById('log_password').value;
+            const res = await fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({email,password})
+            });
+            const data = await res.json();
+            document.getElementById('log_msg').innerText = data.message;
+            if(res.ok) {
+                document.getElementById('anc_login').style.display='none';
+                document.getElementById('anc_register').style.display='none';
+                document.getElementById('anc_logout').style.display='inline-block';
+                document.getElementById('anc_profile').style.display='inline-block';
+                document.getElementById('log_msg').innerText = 'Welcome, ' + (data.name || '');
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        async function logout() {
+            await fetch('/logout', {method:'POST'});
+            document.getElementById('anc_login').style.display='inline-block';
+            document.getElementById('anc_register').style.display='inline-block';
+            document.getElementById('anc_logout').style.display='none';
+            document.getElementById('anc_profile').style.display='none';
+            alert('Logged out');
+        }
+
+        function showProfile() {
+            alert('Profile endpoint can display user info. Implement server-side profile page at /profile');
+        }
+    </script>
+</body>
+</html>
